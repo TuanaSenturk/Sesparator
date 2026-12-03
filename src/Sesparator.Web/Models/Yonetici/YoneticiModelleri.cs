@@ -1,3 +1,5 @@
+using Sesparator.Web.Models.Api;
+
 namespace Sesparator.Web.Models.Yonetici;
 
 // Panel ana sayfasındaki özet kartları
@@ -7,6 +9,7 @@ public class YoneticiOzetModeli
     public int BugunkuIslemSayisi { get; init; }
     public int BugunkuSesliIslemSayisi { get; init; }
     public int BekleyenIslemSayisi { get; init; }
+    public int BugunkuAnlasilamayanSayisi { get; init; }
 }
 
 // Kullanıcılar listesindeki bir satır
@@ -78,4 +81,61 @@ public class IslemIzlemeModeli
     public List<IslemSatiri> Islemler { get; init; } = [];
     public int ToplamKayit { get; init; }
     public int ToplamSayfa { get; init; }
+}
+
+// Konuşma kayıtları sayfasındaki filtreler (GET formundan gelir, boş olanlar uygulanmaz)
+public class KonusmaFiltresi
+{
+    public DateTime? BaslangicTarihi { get; set; }
+    public DateTime? BitisTarihi { get; set; }
+    public string? Niyet { get; set; }
+    public bool SadeceAnlasilamayan { get; set; }
+    public string? Arama { get; set; }
+    public int Sayfa { get; set; } = 1;
+
+    // Sayfa linkleri filtreleri kaybetmesin
+    public Dictionary<string, string> RotaDegerleri(int sayfa)
+    {
+        var degerler = new Dictionary<string, string> { [nameof(Sayfa)] = sayfa.ToString() };
+        if (BaslangicTarihi is { } bas) degerler[nameof(BaslangicTarihi)] = bas.ToString("yyyy-MM-dd");
+        if (BitisTarihi is { } bit) degerler[nameof(BitisTarihi)] = bit.ToString("yyyy-MM-dd");
+        if (!string.IsNullOrWhiteSpace(Niyet)) degerler[nameof(Niyet)] = Niyet;
+        if (SadeceAnlasilamayan) degerler[nameof(SadeceAnlasilamayan)] = "true";
+        if (!string.IsNullOrWhiteSpace(Arama)) degerler[nameof(Arama)] = Arama;
+        return degerler;
+    }
+}
+
+// Konuşma kayıtları tablosunda bir satır
+public class KonusmaSatiri
+{
+    public int Id { get; init; }
+    public DateTime Tarih { get; init; }
+    public string MusteriId { get; init; } = "";
+    public string MusteriAdSoyad { get; init; } = "";
+    public string SoylenenMetin { get; init; } = "";
+    public string? Niyet { get; init; }
+    public string? IslemBilgisi { get; init; }
+    public string? Sonuc { get; init; }
+
+    // Niyet boşsa Gemini/servis hata vermiştir; BILINMIYOR ise model cümleyi anlamamıştır
+    public bool HataMi => Niyet is null;
+    public bool AnlasilamadiMi => Niyet is null || Niyet == Niyetler.Bilinmiyor;
+}
+
+public class KonusmaKaydiModeli
+{
+    public KonusmaFiltresi Filtre { get; init; } = new();
+    public List<KonusmaSatiri> Konusmalar { get; init; } = [];
+    public int ToplamKayit { get; init; }
+    public int ToplamSayfa { get; init; }
+}
+
+// Anlaşılamayan komutlar: aynı cümle kaç kez söylenmiş
+public class AnlasilamayanKomutSatiri
+{
+    public string Metin { get; init; } = "";
+    public int Sayi { get; init; }
+    public int HataSayisi { get; init; }
+    public DateTime SonTarih { get; init; }
 }

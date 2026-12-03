@@ -1,0 +1,72 @@
+@model List<Sesparator.Web.Models.Yonetici.AnlasilamayanKomutSatiri>
+@{
+    ViewData["Title"] = "Anlaşılamayan Komutlar";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Anlaşılamayan Komutlar</h1>
+    <a asp-action="Konusmalar" class="btn btn-outline-secondary">
+        <i class="fas fa-comments me-1"></i>Tüm konuşmalar
+    </a>
+</div>
+
+<p class="text-muted small">
+    Asistanın anlamadığı cümleler, en sık söylenenden başlayarak listelenir.
+    <span class="badge bg-warning text-dark">Anlaşılamadı</span> Gemini cümleyi bilinen bir işleme eşleyemedi.
+    <span class="badge bg-danger">Hata</span> Gemini'ye ulaşılamadı ya da servis hata verdi.
+</p>
+
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-circle-question me-1"></i> @Model.Count farklı cümle
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <p class="text-muted p-3 mb-0">Anlaşılamayan komut yok.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Söylenen cümle</th>
+                            <th class="text-end">Toplam</th>
+                            <th class="text-end">Dağılım</th>
+                            <th>Son söylenme</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var k in Model)
+                        {
+                            var anlasilamayan = k.Sayi - k.HataSayisi;
+                            <tr>
+                                <td>@k.Metin</td>
+                                <td class="text-end fw-bold">@k.Sayi</td>
+                                <td class="text-end">
+                                    @if (k.HataSayisi > 0)
+                                    {
+                                        <span class="badge bg-danger" title="Gemini/servis hatası">@k.HataSayisi</span>
+                                    }
+                                    @if (anlasilamayan > 0)
+                                    {
+                                        <span class="badge bg-warning text-dark" title="Anlaşılamadı">@anlasilamayan</span>
+                                    }
+                                </td>
+                                <td class="text-nowrap small">@k.SonTarih.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td class="text-end">
+                                    <a asp-action="Konusmalar" asp-route-Arama="@k.Metin" asp-route-SadeceAnlasilamayan="true"
+                                       class="btn btn-sm btn-outline-primary" title="Bu cümlenin kayıtları">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
