@@ -37,8 +37,11 @@ public class GeminiNiyetServisi : INiyetServisi
             Niyetler:
             - {Niyetler.BakiyeSorgula}: bakiyesini öğrenmek istiyor.
             - {Niyetler.ParaTransferi}: birine para göndermek istiyor.
+            - {Niyetler.KartBorcuSorgula}: kredi kartı borcunu, son ödeme tarihini ya da kart limitini öğrenmek istiyor.
+            - {Niyetler.KartBorcuOde}: kredi kartı borcunu ödemek istiyor.
             - {Niyetler.Bilinmiyor}: diğer her şey.
-            Para transferinde tutarı sayı olarak yaz ("beş yüz lira" -> 500, "1,5 bin" -> 1500).
+            Tutarı sayı olarak yaz ("beş yüz lira" -> 500, "1,5 bin" -> 1500).
+            Kart borcu ödemesinde tutar söylenmediyse ("kart borcumu öde", "borcun tamamını öde") tutar yazma.
             Alıcı şu kayıtlı alıcılardan biri olmalı: {alicilar}.
             Ek almış hâlini listedeki hâliyle aynen yaz ("anneme" -> "Annem"). Listede yoksa aliciTakmaAd yazma.
             Bakiye, tutar veya işlem sonucu uydurma.

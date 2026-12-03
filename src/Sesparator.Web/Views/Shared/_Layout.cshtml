@@ -80,6 +80,10 @@
                                 <div class="sb-nav-link-icon"><i class="fas fa-wallet"></i></div>
                                 Hesaplarım
                             </a>
+                            <a class="nav-link @(aktif == "Kart" ? "active" : "")" asp-controller="Kart" asp-action="Index">
+                                <div class="sb-nav-link-icon"><i class="fas fa-credit-card"></i></div>
+                                Kartlarım
+                            </a>
                             <a class="nav-link @(aktif == "KayitliAlici" ? "active" : "")" asp-controller="KayitliAlici" asp-action="Index">
                                 <div class="sb-nav-link-icon"><i class="fas fa-address-book"></i></div>
                                 Kayıtlı Alıcılar

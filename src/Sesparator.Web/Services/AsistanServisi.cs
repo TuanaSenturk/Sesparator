@@ -50,17 +50,20 @@ public class AsistanServisi
 
     private async Task<(AsistanYaniti Yanit, string? IslemBilgisi)> YanitUretAsync(string kullaniciId, string metin)
     {
-        // 1) Onay bekleyen bir transfer varsa "evet" / "vazgeç" cevabını burada yakala
+        // 1) Onay bekleyen bir işlem (transfer ya da kart ödemesi) varsa "evet" / "vazgeç" cevabını burada yakala
         var bekleyen = await _banka.BekleyenSesliIslemAsync(kullaniciId);
         if (bekleyen is not null)
         {
             var cevap = OnayCevabiMi(metin);
             var bilgi = JsonSerializer.Serialize(
-                new { IslemId = bekleyen.Id, bekleyen.Tutar, bekleyen.AliciIban }, JsonAyarlari);
+                new { IslemId = bekleyen.Id, IslemTuru = bekleyen.IslemTuru.ToString(), bekleyen.Tutar, bekleyen.AliciIban },
+                JsonAyarlari);
 
             if (cevap == Niyetler.Onay)
             {
-                var sonuc = await _banka.TransferGerceklestirAsync(kullaniciId, bekleyen.Id);
+                var sonuc = bekleyen.IslemTuru == IslemTuru.KartBorcOdeme
+                    ? await _banka.KartOdemesiGerceklestirAsync(kullaniciId, bekleyen.Id)
+                    : await _banka.TransferGerceklestirAsync(kullaniciId, bekleyen.Id);
                 return (new AsistanYaniti { Niyet = Niyetler.Onay, Mesaj = sonuc.Mesaj, IslemId = bekleyen.Id }, bilgi);
             }
 
@@ -107,11 +110,48 @@ public class AsistanServisi
                 }, niyetBilgisi);
             }
 
+            case Niyetler.KartBorcuSorgula:
+            {
+                var kart = await _banka.KartAsync(kullaniciId);
+                string mesaj;
+                if (kart is null)
+                    mesaj = "Size ait bir kredi kartı bulunamadı.";
+                else
+                {
+                    // Maskeli numara sesli okunurken anlaşılmaz, son dört hane söylenir
+                    var kartAdi = $"Son dört hanesi {kart.MaskeliKartNo[^4..]} olan kartınızın";
+                    var limit = $"Kullanılabilir limitiniz {Bicim.Para(kart.Limit - kart.Borc)}.";
+                    mesaj = kart.Borc <= 0
+                        ? $"{kartAdi} borcu bulunmuyor. {limit}"
+                        : $"{kartAdi} borcu {Bicim.Para(kart.Borc)}, son ödeme tarihi " +
+                          $"{kart.SonOdemeTarihi.ToString("d MMMM yyyy", Tr)}. {limit}";
+                }
+                return (new AsistanYaniti { Niyet = niyet.Niyet, Mesaj = mesaj }, niyetBilgisi);
+            }
+
+            case Niyetler.KartBorcuOde:
+            {
+                var kontrol = await _banka.KartOdemeKontrolEtAsync(kullaniciId, niyet.Tutar);
+                if (!kontrol.Basarili)
+                    return (new AsistanYaniti { Niyet = niyet.Niyet, Mesaj = kontrol.Mesaj }, niyetBilgisi);
+
+                var islemId = await _banka.BekleyenKartOdemesiKaydetAsync(kullaniciId, kontrol);
+                return (new AsistanYaniti
+                {
+                    Niyet = niyet.Niyet,
+                    OnayGerekli = true,
+                    IslemId = islemId,
+                    Mesaj = $"Son dört hanesi {kontrol.MaskeliKartNo[^4..]} olan kartınızın borcuna " +
+                            $"vadesiz hesabınızdan {Bicim.Para(kontrol.Tutar)} ödenecek. Onaylıyor musunuz?"
+                }, niyetBilgisi);
+            }
+
             default:
                 return (new AsistanYaniti
                 {
                     Niyet = Niyetler.Bilinmiyor,
-                    Mesaj = "Bunu anlayamadım. Bakiyenizi sorabilir ya da kayıtlı alıcılarınıza para gönderebilirsiniz."
+                    Mesaj = "Bunu anlayamadım. Bakiyenizi ya da kart borcunuzu sorabilir, kart borcunuzu " +
+                            "ödeyebilir veya kayıtlı alıcılarınıza para gönderebilirsiniz."
                 }, niyetBilgisi);
         }
     }
