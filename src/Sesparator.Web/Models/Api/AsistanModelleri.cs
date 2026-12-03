@@ -7,9 +7,11 @@ public static class Niyetler
 {
     public const string BakiyeSorgula = "BAKIYE_SORGULA";
     public const string ParaTransferi = "PARA_TRANSFERI";
+    public const string KartBorcuSorgula = "KART_BORCU_SORGULA";
+    public const string KartBorcuOde = "KART_BORCU_ODE";
     public const string Bilinmiyor = "BILINMIYOR";
 
-    public static readonly string[] Tumu = [BakiyeSorgula, ParaTransferi, Bilinmiyor];
+    public static readonly string[] Tumu = [BakiyeSorgula, ParaTransferi, KartBorcuSorgula, KartBorcuOde, Bilinmiyor];
 
     // Onay/iptal cevapları Gemini'ye gitmeden sunucuda yakalanır (AsistanServisi).
     // Bu yüzden Tumu dizisinde YOK: Tumu, Gemini'ye izin verilen niyet listesi olarak gidiyor.
@@ -53,7 +55,19 @@ public class TransferKontrolSonucu
     public static TransferKontrolSonucu Tamam(BekleyenTransfer t) => new() { Basarili = true, Transfer = t };
 }
 
-// Onaylanan transferin gerçekleştirilme sonucu
+// Kart borcu ödemesinin kontrol sonucu: ya hata mesajı ya da ödenecek tutar ve kaynağı
+public class KartOdemeKontrolSonucu
+{
+    public bool Basarili { get; init; }
+    public string Mesaj { get; init; } = string.Empty;
+    public int HesapId { get; init; }
+    public string MaskeliKartNo { get; init; } = string.Empty;
+    public decimal Tutar { get; init; }
+
+    public static KartOdemeKontrolSonucu Hata(string mesaj) => new() { Basarili = false, Mesaj = mesaj };
+}
+
+// Onaylanan transferin (ya da kart borcu ödemesinin) gerçekleştirilme sonucu
 public class TransferSonucu
 {
     public bool Basarili { get; init; }

@@ -1,0 +1,63 @@
+@model List<Kart>
+@{
+    ViewData["Title"] = "Kartlarım";
+    var bugun = DateTime.Today;
+}
+
+<h1 class="mb-1">Kartlarım</h1>
+<p class="text-muted mb-4">
+    Kart borcunuzu ödemek için <a asp-controller="Sohbet" asp-action="Index">sesli asistana</a>
+    "Kart borcumu öde" diyebilirsiniz.
+</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Size ait bir kredi kartı bulunmuyor.</div>
+}
+
+<div class="row">
+    @foreach (var k in Model)
+    {
+        var kullanilabilir = k.Limit - k.Borc;
+        var dolulukYuzdesi = k.Limit > 0 ? (int)Math.Round(k.Borc / k.Limit * 100) : 0;
+        var gecikmis = k.Borc > 0 && k.SonOdemeTarihi.Date < bugun;
+
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h5 class="mb-0">
+                            <i class="fas fa-credit-card me-2 text-primary"></i>Kredi Kartı
+                        </h5>
+                        @if (k.Borc <= 0)
+                        {
+                            <span class="badge bg-success">Borç yok</span>
+                        }
+                        else if (gecikmis)
+                        {
+                            <span class="badge bg-danger">Son ödeme tarihi geçti</span>
+                        }
+                    </div>
+
+                    <div class="small text-muted">Kart numarası</div>
+                    <div class="font-monospace mb-3">@k.MaskeliKartNo</div>
+
+                    <div class="small text-muted">Güncel borç</div>
+                    <div class="fs-4 fw-bold mb-2">@Bicim.Para(k.Borc)</div>
+
+                    <div class="progress mb-1" style="height: 6px;" role="progressbar"
+                         aria-label="Limit kullanımı" aria-valuenow="@dolulukYuzdesi" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar @(dolulukYuzdesi >= 80 ? "bg-danger" : "")" style="width: @dolulukYuzdesi%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted mb-3">
+                        <span>Kullanılabilir: @Bicim.Para(kullanilabilir)</span>
+                        <span>Limit: @Bicim.Para(k.Limit)</span>
+                    </div>
+
+                    <div class="small text-muted">Son ödeme tarihi</div>
+                    <div class="@(gecikmis ? "text-danger fw-semibold" : "")">@k.SonOdemeTarihi.ToString("dd.MM.yyyy")</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

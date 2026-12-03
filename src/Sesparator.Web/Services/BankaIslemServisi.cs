@@ -85,19 +85,146 @@ public class BankaIslemServisi
         });
     }
 
+    // ---------------- Kart borcu ----------------
+
+    // Her müşterinin tek kartı var (kart ekleme ekranı/API'si yok); birden fazla olursa ilki kullanılır
+    private IQueryable<Kart> KartSorgusu(string kullaniciId) =>
+        _db.Kartlar.Where(k => k.KullaniciId == kullaniciId).OrderBy(k => k.Id);
+
+    public Task<Kart?> KartAsync(string kullaniciId) =>
+        KartSorgusu(kullaniciId).AsNoTracking().FirstOrDefaultAsync();
+
+    // Kartlarım sayfası ve GET /api/kartlar için
+    public Task<List<Kart>> KartlarAsync(string kullaniciId) =>
+        KartSorgusu(kullaniciId).AsNoTracking().ToListAsync();
+
+    // tutar null ise borcun tamamı ödenir
+    public async Task<KartOdemeKontrolSonucu> KartOdemeKontrolEtAsync(string kullaniciId, decimal? tutar)
+    {
+        var kart = await KartAsync(kullaniciId);
+        if (kart is null)
+            return KartOdemeKontrolSonucu.Hata("Size ait bir kredi kartı bulunamadı.");
+
+        if (kart.Borc <= 0)
+            return KartOdemeKontrolSonucu.Hata("Kartınızın ödenecek borcu bulunmuyor.");
+
+        var odenecek = tutar ?? kart.Borc;
+        if (odenecek <= 0)
+            return KartOdemeKontrolSonucu.Hata("Ne kadar ödemek istediğinizi anlayamadım.");
+
+        if (odenecek > kart.Borc)
+            return KartOdemeKontrolSonucu.Hata(
+                $"Kart borcunuz {Bicim.Para(kart.Borc)}. Borcunuzdan fazlasını ödeyemezsiniz.");
+
+        var hesap = await VadesizHesapAsync(kullaniciId);
+        if (hesap is null)
+            return KartOdemeKontrolSonucu.Hata("Ödeme yapılabilecek bir vadesiz hesabınız bulunamadı.");
+
+        if (hesap.Bakiye < odenecek)
+            return KartOdemeKontrolSonucu.Hata($"Bakiyeniz yetersiz. Vadesiz hesabınızda {Bicim.Para(hesap.Bakiye)} var.");
+
+        return new KartOdemeKontrolSonucu
+        {
+            Basarili = true,
+            HesapId = hesap.Id,
+            MaskeliKartNo = kart.MaskeliKartNo,
+            Tutar = odenecek
+        };
+    }
+
+    // Kontrolden geçen kart ödemesini "Beklemede" olarak kaydeder, eski bekleyen işlemler iptal edilir.
+    // Kart ödemesi kullanıcının kendi borcuna gittiği için günlük sesli limite sayılmaz.
+    public async Task<int> BekleyenKartOdemesiKaydetAsync(string kullaniciId, KartOdemeKontrolSonucu o)
+    {
+        await EskiBekleyenleriIptalEtAsync(kullaniciId);
+
+        var islem = new Islem
+        {
+            HesapId = o.HesapId,
+            IslemTuru = IslemTuru.KartBorcOdeme,
+            Tutar = o.Tutar,
+            AliciIban = null,
+            Aciklama = $"Kart borcu ödemesi ({o.MaskeliKartNo})",   // örnek verilerle aynı biçim
+            Tarih = DateTime.Now,
+            Kanal = IslemKanali.Ses,
+            Durum = IslemDurumu.Beklemede
+        };
+        _db.Islemler.Add(islem);
+        await _db.SaveChangesAsync();
+        return islem.Id;
+    }
+
+    // Onaylanan kart ödemesini gerçekleştirir: vadesiz hesaptan düşer, kart borcundan düşer
+    public async Task<TransferSonucu> KartOdemesiGerceklestirAsync(string kullaniciId, int islemId)
+    {
+        var islem = await _db.Islemler.Include(i => i.Hesap)
+            .FirstOrDefaultAsync(i => i.Id == islemId
+                                   && i.Hesap!.KullaniciId == kullaniciId
+                                   && i.IslemTuru == IslemTuru.KartBorcOdeme);
+        if (islem is null)
+            return new TransferSonucu { Mesaj = "Onaylanacak işlem bulunamadı." };
+
+        if (islem.Durum != IslemDurumu.Beklemede)
+            return new TransferSonucu { Mesaj = "Bu işlem artık onay beklemiyor." };
+
+        var hesap = islem.Hesap!;
+        var kart = await KartSorgusu(kullaniciId).FirstOrDefaultAsync();   // takipli: borç güncellenecek
+
+        // Onay gelene kadar bakiye ya da borç değişmiş olabilir: tekrar kontrol et
+        string? hata = null;
+        if (kart is null)
+            hata = "Size ait bir kredi kartı bulunamadı.";
+        else if (islem.Tutar > kart.Borc)
+            hata = $"Kart borcunuz {Bicim.Para(kart.Borc)} olarak değişti, ödeme yapılmadı.";
+        else if (hesap.Bakiye < islem.Tutar)
+            hata = $"Bakiyeniz yetersiz. Vadesiz hesabınızda {Bicim.Para(hesap.Bakiye, hesap.ParaBirimi)} var.";
+
+        if (hata is not null)
+        {
+            islem.Durum = IslemDurumu.Basarisiz;
+            await _db.SaveChangesAsync();
+            return new TransferSonucu { Mesaj = hata };
+        }
+
+        hesap.Bakiye -= islem.Tutar;
+        kart!.Borc -= islem.Tutar;
+        islem.Durum = IslemDurumu.Tamamlandi;
+        islem.Tarih = DateTime.Now;
+
+        // Tek SaveChanges: hesap, kart ve işlem birlikte kaydedilir
+        await _db.SaveChangesAsync();
+
+        var kalan = kart.Borc == 0 ? "Kart borcunuz kalmadı." : $"Kalan kart borcunuz {Bicim.Para(kart.Borc)}.";
+        return new TransferSonucu
+        {
+            Basarili = true,
+            Mesaj = $"Kart borcunuza {Bicim.Para(islem.Tutar)} ödendi. {kalan} " +
+                    $"Vadesiz hesabınızın yeni bakiyesi {Bicim.Para(hesap.Bakiye, hesap.ParaBirimi)}."
+        };
+    }
+
 
     // ---------------- Onay / iptal akışı ----------------
 
     // Onay bekleyen sesli transfer bu süreden eskiyse "evet" ile onaylanamaz
     private static readonly TimeSpan OnayBeklemeSuresi = TimeSpan.FromMinutes(5);
 
+    // Onay bekleyen sesli işlemler: para transferi ya da kart borcu ödemesi
     private IQueryable<Islem> BekleyenSesliIslemler(string kullaniciId) =>
         _db.Islemler.Where(i => i.Hesap!.KullaniciId == kullaniciId
-                             && i.IslemTuru == IslemTuru.GidenTransfer
+                             && (i.IslemTuru == IslemTuru.GidenTransfer || i.IslemTuru == IslemTuru.KartBorcOdeme)
                              && i.Kanal == IslemKanali.Ses
                              && i.Durum == IslemDurumu.Beklemede);
 
-    // Kullanıcının son 5 dakika içindeki, onay bekleyen sesli transferi
+    // Aynı anda en fazla bir bekleyen sesli işlem olsun diye eskiler iptal edilir (SaveChanges çağıran metotta)
+    private async Task EskiBekleyenleriIptalEtAsync(string kullaniciId)
+    {
+        var eskiler = await BekleyenSesliIslemler(kullaniciId).ToListAsync();
+        foreach (var eski in eskiler)
+            eski.Durum = IslemDurumu.IptalEdildi;
+    }
+
+    // Kullanıcının son 5 dakika içindeki, onay bekleyen sesli işlemi
     public Task<Islem?> BekleyenSesliIslemAsync(string kullaniciId)
     {
         var sinir = DateTime.Now - OnayBeklemeSuresi;
@@ -107,13 +234,10 @@ public class BankaIslemServisi
             .FirstOrDefaultAsync();
     }
 
-    // Kontrolden geçen transferi "Beklemede" olarak kaydeder. Aynı anda en fazla bir bekleyen
-    // sesli işlem olsun diye kullanıcının eski bekleyen işlemleri iptal edilir.
+    // Kontrolden geçen transferi "Beklemede" olarak kaydeder, kullanıcının eski bekleyen işlemleri iptal edilir.
     public async Task<int> BekleyenTransferKaydetAsync(string kullaniciId, BekleyenTransfer t)
     {
-        var eskiler = await BekleyenSesliIslemler(kullaniciId).ToListAsync();
-        foreach (var eski in eskiler)
-            eski.Durum = IslemDurumu.IptalEdildi;
+        await EskiBekleyenleriIptalEtAsync(kullaniciId);
 
         var islem = new Islem
         {
@@ -147,8 +271,11 @@ public class BankaIslemServisi
     public async Task<TransferSonucu> TransferGerceklestirAsync(string kullaniciId, int islemId)
     {
         // Takipli sorgu: hesap ve işlemde yapılan değişiklikler SaveChanges ile kaydedilecek
+        // Sadece giden transfer: kart borcu ödemesi KartOdemesiGerceklestirAsync ile yapılır
         var islem = await _db.Islemler.Include(i => i.Hesap)
-            .FirstOrDefaultAsync(i => i.Id == islemId && i.Hesap!.KullaniciId == kullaniciId);
+            .FirstOrDefaultAsync(i => i.Id == islemId
+                                   && i.Hesap!.KullaniciId == kullaniciId
+                                   && i.IslemTuru == IslemTuru.GidenTransfer);
         if (islem is null)
             return new TransferSonucu { Mesaj = "Onaylanacak işlem bulunamadı." };
 
