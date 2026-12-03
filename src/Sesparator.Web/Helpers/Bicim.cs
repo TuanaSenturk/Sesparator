@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using Sesparator.Web.Models;
+using Sesparator.Web.Models.Api;
 
 namespace Sesparator.Web.Helpers;
 
@@ -44,6 +45,30 @@ public static class Bicim
         IslemKanali.Web => "Web",
         IslemKanali.Ses => "Sesli asistan",
         _ => kanal.ToString()
+    };
+
+        // "KART_BORCU_ODE" -> "Kart borcu ödeme". Niyet boşsa Gemini/servis hata vermiştir.
+    public static string NiyetAdi(string? niyet) => niyet switch
+    {
+        null => "Hata",
+        Niyetler.BakiyeSorgula => "Bakiye sorgulama",
+        Niyetler.ParaTransferi => "Para transferi",
+        Niyetler.KartBorcuSorgula => "Kart borcu sorgulama",
+        Niyetler.KartBorcuOde => "Kart borcu ödeme",
+        Niyetler.Onay => "Onay",
+        Niyetler.Iptal => "İptal",
+        Niyetler.Bilinmiyor => "Anlaşılamadı",
+        _ => niyet
+    };
+
+    // Konuşma kayıtlarındaki rozet rengi (Bootstrap sınıfı)
+    public static string NiyetRengi(string? niyet) => niyet switch
+    {
+        null => "bg-danger",
+        Niyetler.Bilinmiyor => "bg-warning text-dark",
+        Niyetler.Onay => "bg-success",
+        Niyetler.Iptal => "bg-secondary",
+        _ => "bg-primary"
     };
 
     // İptal edilen ve onay bekleyen işlemler bakiyeyi etkilemez: gri ve işaretsiz gösterilir
