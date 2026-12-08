@@ -1,4 +1,5 @@
 using Sesparator.Web.Models.Api;
+using System.ComponentModel.DataAnnotations;
 
 namespace Sesparator.Web.Models.Yonetici;
 
@@ -138,4 +139,11 @@ public class AnlasilamayanKomutSatiri
     public int Sayi { get; init; }
     public int HataSayisi { get; init; }
     public DateTime SonTarih { get; init; }
+}
+// Ayarlar sayfasındaki limit formu (tam TL)
+public class LimitAyariModeli
+{
+    [Display(Name = "Günlük sesli işlem limiti (TL)")]
+    [Range(1, 1_000_000, ErrorMessage = "Limit 1 ile 1.000.000 TL arasında olmalı.")]
+    public int GunlukSesliLimit { get; set; }
 }

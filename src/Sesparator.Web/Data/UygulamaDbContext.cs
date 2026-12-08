@@ -17,6 +17,7 @@ public class UygulamaDbContext : IdentityDbContext<Kullanici>
     public DbSet<KayitliAlici> KayitliAlicilar { get; set; }
     public DbSet<Kart> Kartlar { get; set; }
     public DbSet<AsistanLogu> AsistanLoglari { get; set; }
+    public DbSet<SistemAyari> SistemAyarlari { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -43,6 +44,10 @@ public class UygulamaDbContext : IdentityDbContext<Kullanici>
             .WithMany(h => h.Islemler)
             .HasForeignKey(i => i.HesapId)
             .OnDelete(DeleteBehavior.Restrict);
+        
+        // Varsayılan ayar satırı: günlük sesli limit 10.000 TL
+        builder.Entity<SistemAyari>()
+            .HasData(new SistemAyari { Id = 1, GunlukSesliLimit = 10000m });   
 
         OrnekVerileriEkle(builder);
     }

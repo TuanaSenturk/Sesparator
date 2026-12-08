@@ -6051,6 +6051,30 @@ namespace Sesparator.Web.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Sesparator.Web.Models.SistemAyari", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("GunlukSesliLimit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SistemAyarlari");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            GunlukSesliLimit = 10000m
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
