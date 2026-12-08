@@ -58,6 +58,9 @@ public class AylikHarcamaOzeti
     // En çok para gönderilen kayıtlı alıcı (yoksa null)
     public string? EnCokGonderilen { get; init; }
     public decimal EnCokGonderilenTutar { get; init; }
+
+    // Harcama sayılan işlemler, en yenisi başta (mobil harcama ekranındaki liste)
+    public List<Islem> Islemler { get; init; } = [];
 }
 
 // Sesle eklenmek istenen alıcının kontrol sonucu: ya hata mesajı ya da eklenmeye hazır girdi
@@ -121,4 +124,8 @@ public class AsistanYaniti
 
     // Onay bekleyen işlemin Islemler tablosundaki Id'si (mobil, bekleyen işlemi göstermek için kullanabilir)
     public int? IslemId { get; set; }
+
+    // Sadece AYLIK_HARCAMA yanıtında dolu: cevabın ait olduğu ay
+    public int? Yil { get; set; }
+    public int? Ay { get; set; }
 }

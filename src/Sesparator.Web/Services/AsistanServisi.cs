@@ -180,11 +180,20 @@ public class AsistanServisi
             }
 
             case Niyetler.AylikHarcama:
+            {
+                var (yil, ay, hata) = HarcamaDonemi(niyet.Ay, niyet.Yil);
+                if (hata is not null)
+                    return (new AsistanYaniti { Niyet = niyet.Niyet, Mesaj = hata }, niyetBilgisi);
+
+                // Yil ve Ay mobilde "Harcama özetini aç" düğmesinin doğru ayı açması için döner
                 return (new AsistanYaniti
                 {
                     Niyet = niyet.Niyet,
-                    Mesaj = await AylikHarcamaMesajiAsync(kullaniciId, niyet.Ay, niyet.Yil)
+                    Mesaj = await AylikHarcamaMesajiAsync(kullaniciId, yil, ay),
+                    Yil = yil,
+                    Ay = ay
                 }, niyetBilgisi);
+            }
 
             case Niyetler.AliciEkle:
             {
@@ -216,17 +225,23 @@ public class AsistanServisi
     }
 
     // ay boşsa bu ay; yıl boşsa ayın en son geçtiği yıl ("Ekim'de" ocakta sorulursa geçen yılın ekimi)
-    private async Task<string> AylikHarcamaMesajiAsync(string kullaniciId, int? ay, int? yil)
+    private static (int Yil, int Ay, string? Hata) HarcamaDonemi(int? ay, int? yil)
     {
         var bugun = DateTime.Today;
         var secilenAy = ay is >= 1 and <= 12 ? ay.Value : bugun.Month;
         var secilenYil = yil ?? (secilenAy > bugun.Month ? bugun.Year - 1 : bugun.Year);
 
         if (secilenYil > bugun.Year || (secilenYil == bugun.Year && secilenAy > bugun.Month))
-            return "Henüz gelmemiş bir ayın harcamasını gösteremem.";
+            return (secilenYil, secilenAy, "Henüz gelmemiş bir ayın harcamasını gösteremem.");
         if (secilenYil < 2000)
-            return "Bu tarih için harcama bilgisi bulunamadı.";
+            return (secilenYil, secilenAy, "Bu tarih için harcama bilgisi bulunamadı.");
 
+        return (secilenYil, secilenAy, null);
+    }
+
+    private async Task<string> AylikHarcamaMesajiAsync(string kullaniciId, int secilenYil, int secilenAy)
+    {
+        var bugun = DateTime.Today;
         var donem = secilenYil == bugun.Year && secilenAy == bugun.Month
             ? "Bu ay"
             : $"{Tr.DateTimeFormat.GetMonthName(secilenAy)} {secilenYil} ayında";
