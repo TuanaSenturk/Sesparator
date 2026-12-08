@@ -1,17 +1,21 @@
 using System.ComponentModel.DataAnnotations;
+using Sesparator.Web.Models;
 
 namespace Sesparator.Web.Models.Api;
 
-// Gemini'nin seçebileceği niyetler. Cevat 6-7. haftada buraya yenilerini ekleyecek.
+// Gemini'nin seçebileceği niyetler
 public static class Niyetler
 {
     public const string BakiyeSorgula = "BAKIYE_SORGULA";
     public const string ParaTransferi = "PARA_TRANSFERI";
     public const string KartBorcuSorgula = "KART_BORCU_SORGULA";
     public const string KartBorcuOde = "KART_BORCU_ODE";
+    public const string AylikHarcama = "AYLIK_HARCAMA";
+    public const string AliciEkle = "ALICI_EKLE";
     public const string Bilinmiyor = "BILINMIYOR";
 
-    public static readonly string[] Tumu = [BakiyeSorgula, ParaTransferi, KartBorcuSorgula, KartBorcuOde, Bilinmiyor];
+    public static readonly string[] Tumu =
+        [BakiyeSorgula, ParaTransferi, KartBorcuSorgula, KartBorcuOde, AylikHarcama, AliciEkle, Bilinmiyor];
 
     // Onay/iptal cevapları Gemini'ye gitmeden sunucuda yakalanır (AsistanServisi).
     // Bu yüzden Tumu dizisinde YOK: Tumu, Gemini'ye izin verilen niyet listesi olarak gidiyor.
@@ -32,6 +36,39 @@ public class NiyetSonucu
     public string Niyet { get; set; } = Niyetler.Bilinmiyor;
     public decimal? Tutar { get; set; }
     public string? AliciTakmaAd { get; set; }
+
+    // AYLIK_HARCAMA: "Ekim'de ne kadar harcadım?" -> Ay = 10. "Bu ay" ise ikisi de boş gelir.
+    public int? Ay { get; set; }
+    public int? Yil { get; set; }
+
+    // ALICI_EKLE: yeni alıcının takma adı, adı soyadı ve IBAN'ı.
+    // Takma ad AliciTakmaAd'a yazılmaz: o alan "listede olmalı" kuralına bağlı, Gemini yeni adı boş bırakıyordu.
+    public string? YeniTakmaAd { get; set; }
+    public string? AliciAdSoyad { get; set; }
+    public string? Iban { get; set; }
+}
+
+// Aylık harcama özeti: giden transferler ve kart borcu ödemeleri ayrı tutulur
+public class AylikHarcamaOzeti
+{
+    public int TransferSayisi { get; init; }
+    public decimal TransferToplami { get; init; }
+    public decimal KartOdemeToplami { get; init; }
+
+    // En çok para gönderilen kayıtlı alıcı (yoksa null)
+    public string? EnCokGonderilen { get; init; }
+    public decimal EnCokGonderilenTutar { get; init; }
+}
+
+// Sesle eklenmek istenen alıcının kontrol sonucu: ya hata mesajı ya da eklenmeye hazır girdi
+public class AliciKontrolSonucu
+{
+    public bool Basarili { get; init; }
+    public string Mesaj { get; init; } = string.Empty;
+    public KayitliAliciGirdisi? Girdi { get; init; }
+
+    public static AliciKontrolSonucu Hata(string mesaj) => new() { Basarili = false, Mesaj = mesaj };
+    public static AliciKontrolSonucu Tamam(KayitliAliciGirdisi girdi) => new() { Basarili = true, Girdi = girdi };
 }
 
 // Onay bekleyen transfer ( onay akışı bunu kullanacak)
