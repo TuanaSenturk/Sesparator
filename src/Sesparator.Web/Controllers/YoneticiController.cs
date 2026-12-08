@@ -282,6 +282,28 @@ public class YoneticiController : Controller
         return View(komutlar);
     }
 
+    // GET: /Yonetici/Ayarlar
+    public async Task<IActionResult> Ayarlar()
+    {
+        var ayar = await _db.SistemAyarlari.AsNoTracking().FirstAsync();
+        return View(new LimitAyariModeli { GunlukSesliLimit = (int)ayar.GunlukSesliLimit });
+    }
+
+    // POST: /Yonetici/Ayarlar
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Ayarlar(LimitAyariModeli model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var ayar = await _db.SistemAyarlari.FirstAsync();
+        ayar.GunlukSesliLimit = model.GunlukSesliLimit;
+        await _db.SaveChangesAsync();
+
+        TempData["Mesaj"] = $"Günlük sesli işlem limiti {Bicim.Para(ayar.GunlukSesliLimit)} olarak kaydedildi.";
+        return RedirectToAction(nameof(Ayarlar));
+    }
+
     // Kilit işlemleri sadece müşterilere uygulanır; yönetici kendini ya da başka yöneticiyi kilitleyemez.
     // Kontrol sunucuda: biri elle POST atsa bile geçemez.
     private async Task<Kullanici?> DegistirilebilirMusteriAsync(string id)

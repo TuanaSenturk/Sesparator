@@ -14,12 +14,14 @@ public class BankaIslemServisi
     private readonly UygulamaDbContext _db;
     private readonly decimal _gunlukSesliLimit;
 
-    public BankaIslemServisi(UygulamaDbContext db, IConfiguration ayarlar)
+    public BankaIslemServisi(UygulamaDbContext db)
     {
         _db = db;
-        _gunlukSesliLimit = ayarlar.GetValue("Asistan:GunlukSesliLimit", 10000m);
     }
 
+    // Limit yönetici panelinden değişebildiği için her kontrolde veritabanından okunur
+    private async Task<decimal> GunlukSesliLimitAsync() =>
+        await _db.SistemAyarlari.Select(a => (decimal?)a.GunlukSesliLimit).FirstOrDefaultAsync() ?? 10000m;
     public Task<List<Hesap>> HesaplarAsync(string kullaniciId) =>
         _db.Hesaplar.AsNoTracking()
             .Where(h => h.KullaniciId == kullaniciId)
@@ -70,10 +72,11 @@ public class BankaIslemServisi
             return TransferKontrolSonucu.Hata($"Bakiyeniz yetersiz. Vadesiz hesabınızda {Bicim.Para(hesap.Bakiye)} var.");
 
         var bugunku = await BugunkuSesliTransferAsync(hesap.Id);
-        if (bugunku + tutar > _gunlukSesliLimit)
+        var limit = await GunlukSesliLimitAsync();
+        if (bugunku + tutar > limit)
             return TransferKontrolSonucu.Hata(
-                $"Günlük sesli işlem limitiniz {Bicim.Para(_gunlukSesliLimit)}. " +
-                $"Bugün en fazla {Bicim.Para(_gunlukSesliLimit - bugunku)} daha gönderebilirsiniz.");
+                $"Günlük sesli işlem limitiniz {Bicim.Para(limit)}. " +
+                $"Bugün en fazla {Bicim.Para(limit - bugunku)} daha gönderebilirsiniz.");
 
         return TransferKontrolSonucu.Tamam(new BekleyenTransfer
         {
@@ -294,10 +297,11 @@ public class BankaIslemServisi
         else if (islem.Kanal == IslemKanali.Ses)
         {
             var bugunku = await BugunkuSesliTransferAsync(hesap.Id);
-            if (bugunku + islem.Tutar > _gunlukSesliLimit)
-                hata = $"Günlük sesli işlem limitiniz {Bicim.Para(_gunlukSesliLimit)}. " +
-                       $"Bugün en fazla {Bicim.Para(_gunlukSesliLimit - bugunku)} daha gönderebilirsiniz.";
-        }
+            var limit = await GunlukSesliLimitAsync();
+            if (bugunku + islem.Tutar > limit)
+                hata = $"Günlük sesli işlem limitiniz {Bicim.Para(limit)}. " +
+                    $"Bugün en fazla {Bicim.Para(limit - bugunku)} daha gönderebilirsiniz.";
+                    }
 
         if (hata is not null)
         {
