@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Text.Unicode;
 using Sesparator.Web.Data;
 using Sesparator.Web.Helpers;
@@ -16,6 +17,15 @@ public class AsistanServisi
     // Onay bekleyen bir işlem varken bu kelimeler Gemini'ye gitmeden yakalanır
     private static readonly HashSet<string> OnayKelimeleri = ["evet", "onaylıyorum", "onayla", "tamam"];
     private static readonly HashSet<string> IptalKelimeleri = ["vazgeç", "iptal", "hayır"];
+
+    // "..., takma adı Komşum olsun" / "takma ad: İş arkadaşım"
+    // Gemini bu kalıptaki takma adı her seferinde yakalayamadığı için cümleden okunur
+    private static readonly Regex TakmaAdKalibi = new(
+        @"takma\s+ad[ıi]?\s*[:\-]?\s*(?<ad>[^,.;!?]+?)(?:\s+(?:olsun|olarak|diye)\b|\s*[,.;!?]|\s*$)",
+        RegexOptions.IgnoreCase);
+
+    // Metinde rakamlarla yazılmış IBAN ("TR97 0006 4000 ..."): Gemini zaman zaman bir rakamı atlıyordu
+    private static readonly Regex IbanKalibi = new(@"\bTR(?:\s*\d){24}\b", RegexOptions.IgnoreCase);
 
     // Uzun cümleler onay/iptal cevabı sayılmaz, yeni komut olarak Gemini'ye gider
     private const int OnayCevabiEnFazlaKelime = 5;
@@ -50,7 +60,30 @@ public class AsistanServisi
 
     private async Task<(AsistanYaniti Yanit, string? IslemBilgisi)> YanitUretAsync(string kullaniciId, string metin)
     {
-        // 1) Onay bekleyen bir işlem (transfer ya da kart ödemesi) varsa "evet" / "vazgeç" cevabını burada yakala
+        // 1) Sesle eklenmek istenen bir alıcı onay bekliyorsa "evet" / "vazgeç" cevabını burada yakala
+        var bekleyenAlici = _banka.BekleyenAlici(kullaniciId);
+        if (bekleyenAlici is not null)
+        {
+            var cevap = OnayCevabiMi(metin);
+            var bilgi = JsonSerializer.Serialize(
+                new { Islem = Niyetler.AliciEkle, bekleyenAlici.TakmaAd, bekleyenAlici.AdSoyad, bekleyenAlici.Iban },
+                JsonAyarlari);
+
+            if (cevap == Niyetler.Onay)
+            {
+                var sonuc = await _banka.AliciEkleAsync(kullaniciId);
+                return (new AsistanYaniti { Niyet = Niyetler.Onay, Mesaj = sonuc.Mesaj }, bilgi);
+            }
+
+            if (cevap == Niyetler.Iptal)
+            {
+                _banka.BekleyenAliciIptalEt(kullaniciId);
+                return (new AsistanYaniti { Niyet = Niyetler.Iptal, Mesaj = "Alıcı ekleme iptal edildi." }, bilgi);
+            }
+            // Onay/iptal değilse normal akışa devam: yeni bir komut olabilir
+        }
+
+        // 2) Onay bekleyen bir işlem (transfer ya da kart ödemesi) varsa "evet" / "vazgeç" cevabını burada yakala
         var bekleyen = await _banka.BekleyenSesliIslemAsync(kullaniciId);
         if (bekleyen is not null)
         {
@@ -75,7 +108,7 @@ public class AsistanServisi
             // Onay/iptal değilse normal akışa devam: yeni bir komut olabilir
         }
 
-        // 2) Normal akış: Gemini ile niyet çıkarma
+        // 3) Normal akış: Gemini ile niyet çıkarma
         var alicilar = await _banka.AlicilarAsync(kullaniciId);
         var niyet = await _niyetServisi.NiyetCikarAsync(metin, alicilar.Select(a => a.TakmaAd).ToList());
         var niyetBilgisi = JsonSerializer.Serialize(niyet, JsonAyarlari);
@@ -146,14 +179,90 @@ public class AsistanServisi
                 }, niyetBilgisi);
             }
 
+            case Niyetler.AylikHarcama:
+                return (new AsistanYaniti
+                {
+                    Niyet = niyet.Niyet,
+                    Mesaj = await AylikHarcamaMesajiAsync(kullaniciId, niyet.Ay, niyet.Yil)
+                }, niyetBilgisi);
+
+            case Niyetler.AliciEkle:
+            {
+                var kontrol = await _banka.AliciKontrolEtAsync(
+                    kullaniciId, SoylenenTakmaAd(metin) ?? niyet.YeniTakmaAd ?? niyet.AliciTakmaAd,
+                    niyet.AliciAdSoyad, IbanKalibi.Match(metin) is { Success: true } iban ? iban.Value : niyet.Iban);
+                if (!kontrol.Basarili)
+                    return (new AsistanYaniti { Niyet = niyet.Niyet, Mesaj = kontrol.Mesaj }, niyetBilgisi);
+
+                var g = kontrol.Girdi!;
+                await _banka.BekleyenAliciKaydetAsync(kullaniciId, g);
+                return (new AsistanYaniti
+                {
+                    Niyet = niyet.Niyet,
+                    OnayGerekli = true,
+                    Mesaj = $"{g.AdSoyad}, {g.TakmaAd} adıyla kayıtlı alıcılarınıza eklenecek. " +
+                            $"IBAN: {Bicim.Iban(g.Iban)}. Onaylıyor musunuz?"
+                }, niyetBilgisi);
+            }
+
             default:
                 return (new AsistanYaniti
                 {
                     Niyet = Niyetler.Bilinmiyor,
-                    Mesaj = "Bunu anlayamadım. Bakiyenizi ya da kart borcunuzu sorabilir, kart borcunuzu " +
-                            "ödeyebilir veya kayıtlı alıcılarınıza para gönderebilirsiniz."
+                    Mesaj = "Bunu anlayamadım. Bakiyenizi, kart borcunuzu ya da aylık harcamanızı sorabilir, " +
+                            "kart borcunuzu ödeyebilir, kayıtlı alıcılarınıza para gönderebilir veya yeni alıcı ekleyebilirsiniz."
                 }, niyetBilgisi);
         }
+    }
+
+    // ay boşsa bu ay; yıl boşsa ayın en son geçtiği yıl ("Ekim'de" ocakta sorulursa geçen yılın ekimi)
+    private async Task<string> AylikHarcamaMesajiAsync(string kullaniciId, int? ay, int? yil)
+    {
+        var bugun = DateTime.Today;
+        var secilenAy = ay is >= 1 and <= 12 ? ay.Value : bugun.Month;
+        var secilenYil = yil ?? (secilenAy > bugun.Month ? bugun.Year - 1 : bugun.Year);
+
+        if (secilenYil > bugun.Year || (secilenYil == bugun.Year && secilenAy > bugun.Month))
+            return "Henüz gelmemiş bir ayın harcamasını gösteremem.";
+        if (secilenYil < 2000)
+            return "Bu tarih için harcama bilgisi bulunamadı.";
+
+        var donem = secilenYil == bugun.Year && secilenAy == bugun.Month
+            ? "Bu ay"
+            : $"{Tr.DateTimeFormat.GetMonthName(secilenAy)} {secilenYil} ayında";
+
+        var o = await _banka.AylikHarcamaAsync(kullaniciId, secilenYil, secilenAy);
+        if (o.TransferSayisi == 0 && o.KartOdemeToplami == 0)
+            return $"{donem} hesaplarınızdan harcama yapılmadı.";
+
+        var cumleler = new List<string>();
+        if (o.TransferSayisi > 0)
+        {
+            cumleler.Add($"{donem} {o.TransferSayisi} transferle {Bicim.Para(o.TransferToplami)} gönderdiniz.");
+            if (o.EnCokGonderilen is not null)
+                cumleler.Add($"En çok para gönderdiğiniz kişi {o.EnCokGonderilen} ({Bicim.Para(o.EnCokGonderilenTutar)}).");
+            if (o.KartOdemeToplami > 0)
+            {
+                cumleler.Add($"Ayrıca kart borcunuza {Bicim.Para(o.KartOdemeToplami)} ödediniz.");
+                cumleler.Add($"Toplam harcamanız {Bicim.Para(o.TransferToplami + o.KartOdemeToplami)}.");
+            }
+        }
+        else
+        {
+            cumleler.Add($"{donem} transfer yapmadınız, kart borcunuza {Bicim.Para(o.KartOdemeToplami)} ödediniz.");
+        }
+        return string.Join(" ", cumleler);
+    }
+
+    // "takma adı iş arkadaşım olsun" -> "İş arkadaşım"; kalıp yoksa null
+    private static string? SoylenenTakmaAd(string metin)
+    {
+        var eslesme = TakmaAdKalibi.Match(metin);
+        if (!eslesme.Success)
+            return null;
+
+        var ad = eslesme.Groups["ad"].Value.Trim();
+        return ad.Length == 0 ? null : char.ToUpper(ad[0], Tr) + ad[1..];
     }
 
     // "Evet." -> ONAY, "Vazgeç, iptal et" -> IPTAL, diğerleri -> null

@@ -1,5 +1,8 @@
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Sesparator.Web.Data;
 using Sesparator.Web.Helpers;
 using Sesparator.Web.Models;
@@ -12,11 +15,14 @@ public class BankaIslemServisi
     private static readonly CultureInfo Tr = new("tr-TR");
 
     private readonly UygulamaDbContext _db;
-    private readonly decimal _gunlukSesliLimit;
+    private readonly IMemoryCache _onbellek;
+    private readonly KayitliAliciDogrulayici _aliciDogrulayici;
 
-    public BankaIslemServisi(UygulamaDbContext db)
+    public BankaIslemServisi(UygulamaDbContext db, IMemoryCache onbellek, KayitliAliciDogrulayici aliciDogrulayici)
     {
         _db = db;
+        _onbellek = onbellek;
+        _aliciDogrulayici = aliciDogrulayici;
     }
 
     // Limit yönetici panelinden değişebildiği için her kontrolde veritabanından okunur
@@ -207,6 +213,148 @@ public class BankaIslemServisi
     }
 
 
+    // ---------------- Aylık harcama ----------------
+
+    // Seçilen ayda tamamlanan giden transferler ve kart borcu ödemeleri.
+    // Gelen transferler, iptal edilen ve onay bekleyen işlemler harcama sayılmaz.
+    public async Task<AylikHarcamaOzeti> AylikHarcamaAsync(string kullaniciId, int yil, int ay)
+    {
+        var baslangic = new DateTime(yil, ay, 1);
+        var bitis = baslangic.AddMonths(1);
+
+        var islemler = await _db.Islemler.AsNoTracking()
+            .Where(i => i.Hesap!.KullaniciId == kullaniciId
+                     && i.Hesap.ParaBirimi == "TRY"
+                     && i.Durum == IslemDurumu.Tamamlandi
+                     && (i.IslemTuru == IslemTuru.GidenTransfer || i.IslemTuru == IslemTuru.KartBorcOdeme)
+                     && i.Tarih >= baslangic && i.Tarih < bitis)
+            .Select(i => new { i.IslemTuru, i.Tutar, i.AliciIban })
+            .ToListAsync();
+
+        var transferler = islemler.Where(i => i.IslemTuru == IslemTuru.GidenTransfer).ToList();
+
+        // En çok para gönderilen IBAN; kayıtlı alıcılardan biriyse takma adıyla söylenir
+        var enCok = transferler
+            .Where(i => i.AliciIban != null)
+            .GroupBy(i => i.AliciIban!)
+            .Select(g => new { Iban = g.Key, Toplam = g.Sum(i => i.Tutar) })
+            .OrderByDescending(g => g.Toplam)
+            .FirstOrDefault();
+
+        string? takmaAd = null;
+        if (enCok is not null)
+            takmaAd = await _db.KayitliAlicilar.AsNoTracking()
+                .Where(k => k.KullaniciId == kullaniciId && k.Iban == enCok.Iban)
+                .Select(k => k.TakmaAd)
+                .FirstOrDefaultAsync();
+
+        return new AylikHarcamaOzeti
+        {
+            TransferSayisi = transferler.Count,
+            TransferToplami = transferler.Sum(i => i.Tutar),
+            KartOdemeToplami = islemler.Where(i => i.IslemTuru == IslemTuru.KartBorcOdeme).Sum(i => i.Tutar),
+            EnCokGonderilen = takmaAd,
+            EnCokGonderilenTutar = takmaAd is null ? 0 : enCok!.Toplam
+        };
+    }
+
+
+    // ---------------- Sesle kayıtlı alıcı ekleme ----------------
+
+    private const string AliciEklemeOrnegi = "\"Annemi Ayşe Yılmaz, IBAN TR12 3456 ... olarak kayıtlı alıcılara ekle\"";
+
+    // Onay bekleyen alıcı Islemler tablosuna yazılamaz (para hareketi değil): 5 dakika bellekte tutulur
+    private static string BekleyenAliciAnahtari(string kullaniciId) => $"bekleyen-alici:{kullaniciId}";
+
+    // Web formu ve API ile aynı kurallar: önce KayitliAliciGirdisi'ndeki attribute'lar, sonra veritabanı kontrolleri
+    public async Task<AliciKontrolSonucu> AliciKontrolEtAsync(
+        string kullaniciId, string? takmaAd, string? adSoyad, string? iban)
+    {
+        // Takma ad söylenmediyse alıcı adı soyadıyla kaydedilir ("Ali Demir'i ekle, IBAN ...")
+        if (string.IsNullOrWhiteSpace(takmaAd))
+            takmaAd = adSoyad;
+
+        var eksikler = new List<string>();
+        if (string.IsNullOrWhiteSpace(adSoyad)) eksikler.Add("adını soyadını");
+        if (string.IsNullOrWhiteSpace(iban)) eksikler.Add("IBAN'ını");
+        if (eksikler.Count > 0)
+        {
+            var kisi = string.IsNullOrWhiteSpace(takmaAd) ? "Yeni alıcıyı" : $"{takmaAd.Trim()} kişisini";
+            return AliciKontrolSonucu.Hata(
+                $"{kisi} eklemek için alıcının {string.Join(" ve ", eksikler)} da söyleyin. " +
+                $"Örneğin: {AliciEklemeOrnegi}.");
+        }
+
+        var girdi = new KayitliAliciGirdisi { TakmaAd = takmaAd!, AdSoyad = adSoyad!, Iban = iban! };
+
+        // [Required], [StringLength], [RegularExpression], [TurkIban]: STT'nin yanlış duyduğu IBAN burada yakalanır
+        var hatalar = new List<ValidationResult>();
+        if (!Validator.TryValidateObject(girdi, new ValidationContext(girdi), hatalar, validateAllProperties: true))
+            return AliciKontrolSonucu.Hata(string.Join(" ", hatalar.Select(h => h.ErrorMessage)));
+
+        girdi.Temizle();
+
+        // Aynı takma ad, aynı IBAN, kendi hesabı
+        var hata = await VeritabaniHatasiAsync(kullaniciId, girdi);
+        return hata is null ? AliciKontrolSonucu.Tamam(girdi) : AliciKontrolSonucu.Hata(hata);
+    }
+
+    private async Task<string?> VeritabaniHatasiAsync(string kullaniciId, KayitliAliciGirdisi girdi)
+    {
+        var durum = new ModelStateDictionary();
+        await _aliciDogrulayici.DogrulaAsync(durum, kullaniciId, girdi);
+        return durum.IsValid
+            ? null
+            : string.Join(" ", durum.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+    }
+
+    // Aynı anda tek bekleyen işlem: onay bekleyen transfer ya da kart ödemesi varsa iptal edilir
+    public async Task BekleyenAliciKaydetAsync(string kullaniciId, KayitliAliciGirdisi girdi)
+    {
+        await EskiBekleyenleriIptalEtAsync(kullaniciId);
+        await _db.SaveChangesAsync();
+        _onbellek.Set(BekleyenAliciAnahtari(kullaniciId), girdi, OnayBeklemeSuresi);
+    }
+
+    public KayitliAliciGirdisi? BekleyenAlici(string kullaniciId) =>
+        _onbellek.Get<KayitliAliciGirdisi>(BekleyenAliciAnahtari(kullaniciId));
+
+    public void BekleyenAliciIptalEt(string kullaniciId) =>
+        _onbellek.Remove(BekleyenAliciAnahtari(kullaniciId));
+
+    // Onaylanan alıcıyı kaydeder
+    public async Task<TransferSonucu> AliciEkleAsync(string kullaniciId)
+    {
+        var girdi = BekleyenAlici(kullaniciId);
+        if (girdi is null)
+            return new TransferSonucu { Mesaj = "Onaylanacak işlem bulunamadı." };
+
+        // Aynı alıcı iki kez eklenmesin
+        BekleyenAliciIptalEt(kullaniciId);
+
+        // Onay gelene kadar aynı alıcı formdan ya da API'den eklenmiş olabilir: tekrar kontrol et
+        var hata = await VeritabaniHatasiAsync(kullaniciId, girdi);
+        if (hata is not null)
+            return new TransferSonucu { Mesaj = hata };
+
+        _db.KayitliAlicilar.Add(new KayitliAlici
+        {
+            TakmaAd = girdi.TakmaAd,
+            AdSoyad = girdi.AdSoyad,
+            Iban = girdi.Iban,
+            KullaniciId = kullaniciId
+        });
+        await _db.SaveChangesAsync();
+
+        return new TransferSonucu
+        {
+            Basarili = true,
+            Mesaj = $"{girdi.AdSoyad}, {girdi.TakmaAd} adıyla kayıtlı alıcılarınıza eklendi. " +
+                    "Artık bu kişiye sesle para gönderebilirsiniz."
+        };
+    }
+
+
     // ---------------- Onay / iptal akışı ----------------
 
     // Onay bekleyen sesli transfer bu süreden eskiyse "evet" ile onaylanamaz
@@ -219,9 +367,12 @@ public class BankaIslemServisi
                              && i.Kanal == IslemKanali.Ses
                              && i.Durum == IslemDurumu.Beklemede);
 
-    // Aynı anda en fazla bir bekleyen sesli işlem olsun diye eskiler iptal edilir (SaveChanges çağıran metotta)
+    // Aynı anda en fazla bir bekleyen sesli işlem olsun diye eskiler iptal edilir (SaveChanges çağıran metotta).
+    // Onay bekleyen alıcı ekleme de bellekten silinir.
     private async Task EskiBekleyenleriIptalEtAsync(string kullaniciId)
     {
+        _onbellek.Remove(BekleyenAliciAnahtari(kullaniciId));
+
         var eskiler = await BekleyenSesliIslemler(kullaniciId).ToListAsync();
         foreach (var eski in eskiler)
             eski.Durum = IslemDurumu.IptalEdildi;

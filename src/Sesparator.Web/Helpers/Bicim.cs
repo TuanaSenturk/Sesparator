@@ -55,6 +55,8 @@ public static class Bicim
         Niyetler.ParaTransferi => "Para transferi",
         Niyetler.KartBorcuSorgula => "Kart borcu sorgulama",
         Niyetler.KartBorcuOde => "Kart borcu ödeme",
+        Niyetler.AylikHarcama => "Aylık harcama",
+        Niyetler.AliciEkle => "Alıcı ekleme",
         Niyetler.Onay => "Onay",
         Niyetler.Iptal => "İptal",
         Niyetler.Bilinmiyor => "Anlaşılamadı",

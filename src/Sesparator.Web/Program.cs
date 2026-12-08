@@ -86,6 +86,8 @@ builder.Services.AddScoped<JwtServisi>();
 builder.Services.AddHttpClient<ISesServisi, GeminiSesServisi>(c => c.Timeout = TimeSpan.FromSeconds(30));
 // Asistan: Gemini ile niyet çıkarma + sunucu tarafı kontroller
 builder.Services.AddHttpClient<INiyetServisi, GeminiNiyetServisi>(c => c.Timeout = TimeSpan.FromSeconds(15));
+// Sesle eklenmek istenen alıcı onaylanana kadar bellekte tutulur (5 dk, tabloya yazılmaz)
+builder.Services.AddMemoryCache();
 builder.Services.AddScoped<BankaIslemServisi>();
 builder.Services.AddScoped<AsistanServisi>();
 builder.Services.AddScoped<KayitliAliciDogrulayici>(); 

@@ -30,6 +30,7 @@ public class GeminiNiyetServisi : INiyetServisi
     {
         var modeller = _ayarlar.GetSection("Gemini:NiyetModelleri").Get<string[]>() ?? [];
         var alicilar = takmaAdlar.Count > 0 ? string.Join(", ", takmaAdlar) : "(kayıtlı alıcı yok)";
+        var bugun = DateTime.Today.ToString("d MMMM yyyy", new System.Globalization.CultureInfo("tr-TR"));
 
         // 1) Talimat: modelin rolü ve kuralları
         var talimat = $"""
@@ -39,12 +40,22 @@ public class GeminiNiyetServisi : INiyetServisi
             - {Niyetler.ParaTransferi}: birine para göndermek istiyor.
             - {Niyetler.KartBorcuSorgula}: kredi kartı borcunu, son ödeme tarihini ya da kart limitini öğrenmek istiyor.
             - {Niyetler.KartBorcuOde}: kredi kartı borcunu ödemek istiyor.
+            - {Niyetler.AylikHarcama}: bir ayda ne kadar harcadığını öğrenmek istiyor.
+            - {Niyetler.AliciEkle}: kayıtlı alıcılarına yeni bir kişi eklemek istiyor.
             - {Niyetler.Bilinmiyor}: diğer her şey.
             Tutarı sayı olarak yaz ("beş yüz lira" -> 500, "1,5 bin" -> 1500).
             Kart borcu ödemesinde tutar söylenmediyse ("kart borcumu öde", "borcun tamamını öde") tutar yazma.
-            Alıcı şu kayıtlı alıcılardan biri olmalı: {alicilar}.
+            Para transferinde alıcı şu kayıtlı alıcılardan biri olmalı: {alicilar}.
             Ek almış hâlini listedeki hâliyle aynen yaz ("anneme" -> "Annem"). Listede yoksa aliciTakmaAd yazma.
-            Bakiye, tutar veya işlem sonucu uydurma.
+            Bugünün tarihi: {bugun}.
+            Aylık harcamada "bu ay" denirse ya da ay söylenmezse ay ve yil yazma.
+            Başka bir ay söylenirse ay (1-12) yaz ("geçen ay" -> bir önceki ay); yıl da söylendiyse yil yaz.
+            Alıcı eklemede aliciTakmaAd KULLANMA; eklenecek kişinin takma adını yeniTakmaAd alanına yaz.
+            Takma ad ayrıca söylenirse onu yaz ("takma adı Kuzenim olsun", "Kuzenim adıyla", "takma ad İş arkadaşım").
+            Takma adı eksiz ve ilk harfi büyük yaz ("annemi" -> "Annem", "Ali abiyi" -> "Ali abi").
+            Alıcının adı soyadını aliciAdSoyad alanına, IBAN'ı iban alanına yaz.
+            IBAN'ı boşluksuz, TR ve rakamlarla yaz ("te re on iki sıfır sıfır..." -> "TR1200...").
+            Söylenmeyen alanları yazma, bakiye, tutar, IBAN veya işlem sonucu uydurma.
             """;
 
         // 2) İstek gövdesi + cevabın uyması gereken JSON şeması
@@ -63,7 +74,12 @@ public class GeminiNiyetServisi : INiyetServisi
                     {
                         niyet = new { type = "string", @enum = Niyetler.Tumu },
                         tutar = new { type = "number" },
-                        aliciTakmaAd = new { type = "string" }
+                        aliciTakmaAd = new { type = "string" },
+                        ay = new { type = "integer", minimum = 1, maximum = 12 },
+                        yil = new { type = "integer" },
+                        yeniTakmaAd = new { type = "string" },
+                        aliciAdSoyad = new { type = "string" },
+                        iban = new { type = "string" }
                     },
                     required = new[] { "niyet" }
                 }
