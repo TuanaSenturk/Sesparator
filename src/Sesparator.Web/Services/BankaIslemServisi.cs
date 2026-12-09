@@ -163,6 +163,26 @@ public class BankaIslemServisi
         return islem.Id;
     }
 
+    // Mobil borç ödeme formu: onay sorulmaz, işlem hemen KartOdemesiGerceklestirAsync ile tamamlanır.
+    // Asistanda onay bekleyen işlemlere dokunmaz (form transferiyle aynı davranış).
+    public async Task<int> FormKartOdemesiKaydetAsync(KartOdemeKontrolSonucu o)
+    {
+        var islem = new Islem
+        {
+            HesapId = o.HesapId,
+            IslemTuru = IslemTuru.KartBorcOdeme,
+            Tutar = o.Tutar,
+            AliciIban = null,
+            Aciklama = $"Kart borcu ödemesi ({o.MaskeliKartNo})",
+            Tarih = DateTime.Now,
+            Kanal = IslemKanali.Web,
+            Durum = IslemDurumu.Beklemede
+        };
+        _db.Islemler.Add(islem);
+        await _db.SaveChangesAsync();
+        return islem.Id;
+    }
+
     // Onaylanan kart ödemesini gerçekleştirir: vadesiz hesaptan düşer, kart borcundan düşer
     public async Task<TransferSonucu> KartOdemesiGerceklestirAsync(string kullaniciId, int islemId)
     {
