@@ -66,10 +66,6 @@ public class HesaplarApiController : ControllerBase
             .ThenByDescending(i => i.Id)       // aynı andaki işlemlerin sırası sabit kalsın
             .ToListAsync();
 
-        // Enum'lar metin olarak gider: "GidenTransfer", "Ses", "Tamamlandi"
-        return islemler
-            .Select(i => new IslemDto(i.Id, i.IslemTuru.ToString(), i.Tutar, i.AliciIban,
-                i.Aciklama, i.Tarih, i.Kanal.ToString(), i.Durum.ToString()))
-            .ToList();
+        return islemler.Select(IslemDto.Olustur).ToList();
     }
 }

@@ -228,7 +228,8 @@ public class BankaIslemServisi
                      && i.Durum == IslemDurumu.Tamamlandi
                      && (i.IslemTuru == IslemTuru.GidenTransfer || i.IslemTuru == IslemTuru.KartBorcOdeme)
                      && i.Tarih >= baslangic && i.Tarih < bitis)
-            .Select(i => new { i.IslemTuru, i.Tutar, i.AliciIban })
+            .OrderByDescending(i => i.Tarih)
+            .ThenByDescending(i => i.Id)
             .ToListAsync();
 
         var transferler = islemler.Where(i => i.IslemTuru == IslemTuru.GidenTransfer).ToList();
@@ -254,7 +255,8 @@ public class BankaIslemServisi
             TransferToplami = transferler.Sum(i => i.Tutar),
             KartOdemeToplami = islemler.Where(i => i.IslemTuru == IslemTuru.KartBorcOdeme).Sum(i => i.Tutar),
             EnCokGonderilen = takmaAd,
-            EnCokGonderilenTutar = takmaAd is null ? 0 : enCok!.Toplam
+            EnCokGonderilenTutar = takmaAd is null ? 0 : enCok!.Toplam,
+            Islemler = islemler
         };
     }
 

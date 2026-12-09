@@ -1,3 +1,5 @@
+using Sesparator.Web.Models;
+
 namespace Sesparator.Web.Models.Api;
 
 // Hesap detayındaki bir işlem. Islem modelindeki Hesap ilişkisini dışarı vermiyoruz.
@@ -11,4 +13,9 @@ public record IslemDto(
     string? Aciklama,
     DateTime Tarih,
     string Kanal,
-    string Durum);
+    string Durum)
+{
+    // Enum'lar metin olarak gider: "GidenTransfer", "Ses", "Tamamlandi"
+    public static IslemDto Olustur(Islem i) =>
+        new(i.Id, i.IslemTuru.ToString(), i.Tutar, i.AliciIban, i.Aciklama, i.Tarih, i.Kanal.ToString(), i.Durum.ToString());
+}
