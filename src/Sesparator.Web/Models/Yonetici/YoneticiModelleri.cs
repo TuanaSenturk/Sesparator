@@ -11,6 +11,10 @@ public class YoneticiOzetModeli
     public int BugunkuSesliIslemSayisi { get; init; }
     public int BekleyenIslemSayisi { get; init; }
     public int BugunkuAnlasilamayanSayisi { get; init; }
+
+    // Kartların altındaki tablolar
+    public List<IslemSatiri> SonIslemler { get; init; } = [];
+    public List<AnlasilamayanKomutSatiri> SikAnlasilamayanlar { get; init; } = [];
 }
 
 // Kullanıcılar listesindeki bir satır
@@ -89,8 +93,12 @@ public class KonusmaFiltresi
 {
     public DateTime? BaslangicTarihi { get; set; }
     public DateTime? BitisTarihi { get; set; }
+    [StringLength(50)]    // AsistanLogu.Niyet sütunuyla aynı
     public string? Niyet { get; set; }
     public bool SadeceAnlasilamayan { get; set; }
+
+    // 500: AsistanLogu.SoylenenMetin sütunuyla aynı. Anlaşılamayan komutlar sayfası cümlenin tamamını buraya koyuyor.
+    [StringLength(500, ErrorMessage = "Arama metni en fazla 500 karakter olabilir.")]
     public string? Arama { get; set; }
     public int Sayfa { get; set; } = 1;
 
