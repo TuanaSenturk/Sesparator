@@ -26,7 +26,9 @@ public static class Niyetler
 // İstemci -> sunucu   JSON: { "metin": "Anneme 500 lira gönder" }
 public class AsistanIstegi
 {
-    [Required, MaxLength(1000)] //SeseCevirIstegi sınıfıyla aynı kural
+    //SeseCevirIstegi sınıfıyla aynı kural
+    [Required(ErrorMessage = "Mesaj boş olamaz.")]
+    [MaxLength(1000, ErrorMessage = "Mesaj en fazla 1000 karakter olabilir.")]
     public string Metin { get; set; } = string.Empty;
 }
 

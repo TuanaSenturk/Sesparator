@@ -14,6 +14,11 @@ public class BankaIslemServisi
 {
     private static readonly CultureInfo Tr = new("tr-TR");
 
+    // Tutarlar veritabanında 2 ondalıkla tutulur (Precision(18, 2)). 0,004 TL gibi bir tutar kontrolden geçip
+    // 0,00 TL olarak kaydedilmesin diye kuruştan küçük kısım baştan reddedilir.
+    private const string KurusHatasi = "Tutar en fazla 2 ondalık basamaklı (kuruş) olabilir.";
+    private static bool KurusluMu(decimal tutar) => tutar == decimal.Round(tutar, 2);
+
     private readonly UygulamaDbContext _db;
     private readonly IMemoryCache _onbellek;
     private readonly KayitliAliciDogrulayici _aliciDogrulayici;
@@ -64,6 +69,9 @@ public class BankaIslemServisi
     {
         if (tutar is null || tutar <= 0)
             return TransferKontrolSonucu.Hata("Ne kadar göndermek istediğinizi anlayamadım.");
+
+        if (!KurusluMu(tutar.Value))
+            return TransferKontrolSonucu.Hata(KurusHatasi);
 
         var alici = alicilar.FirstOrDefault(a =>
             string.Compare(a.TakmaAd, aliciTakmaAd?.Trim(), Tr, CompareOptions.IgnoreCase) == 0);
@@ -120,6 +128,9 @@ public class BankaIslemServisi
         var odenecek = tutar ?? kart.Borc;
         if (odenecek <= 0)
             return KartOdemeKontrolSonucu.Hata("Ne kadar ödemek istediğinizi anlayamadım.");
+
+        if (!KurusluMu(odenecek))
+            return KartOdemeKontrolSonucu.Hata(KurusHatasi);
 
         if (odenecek > kart.Borc)
             return KartOdemeKontrolSonucu.Hata(

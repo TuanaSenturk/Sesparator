@@ -90,7 +90,9 @@ builder.Services.AddHttpClient<INiyetServisi, GeminiNiyetServisi>(c => c.Timeout
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<BankaIslemServisi>();
 builder.Services.AddScoped<AsistanServisi>();
-builder.Services.AddScoped<KayitliAliciDogrulayici>(); 
+builder.Services.AddScoped<KayitliAliciDogrulayici>();
+// Yönetici paneli sorguları: web (YoneticiController) ve mobil (YoneticiApiController) ortak kullanır
+builder.Services.AddScoped<YoneticiSorguServisi>();
 
 
 builder.Services.AddSwaggerGen(c =>

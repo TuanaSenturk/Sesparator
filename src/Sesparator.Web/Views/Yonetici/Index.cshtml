@@ -67,3 +67,51 @@
     </div>
 </div>
 
+<div class="row g-3">
+    <div class="col-xl-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-list me-1"></i> Son işlemler</span>
+                <a asp-action="Islemler" class="small">Tümü</a>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.SonIslemler.Any())
+                {
+                    <p class="text-muted p-3 mb-0">Henüz işlem yok.</p>
+                }
+                else
+                {
+                    <partial name="_IslemTablosu" model="Model.SonIslemler" />
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-circle-question me-1"></i> En sık anlaşılamayan komutlar</span>
+                <a asp-action="AnlasilamayanKomutlar" class="small">Tümü</a>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.SikAnlasilamayanlar.Any())
+                {
+                    <p class="text-muted p-3 mb-0">Anlaşılamayan komut yok.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var k in Model.SikAnlasilamayanlar)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <a asp-action="Konusmalar" asp-route-Arama="@k.Metin" asp-route-SadeceAnlasilamayan="true"
+                                   class="text-truncate me-2" title="@k.Metin">@k.Metin</a>
+                                <span class="badge bg-secondary">@k.Sayi</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+

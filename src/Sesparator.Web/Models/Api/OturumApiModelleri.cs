@@ -4,10 +4,11 @@ namespace Sesparator.Web.Models.Api;
 
 public class GirisIstegi
 {
-    [Required, EmailAddress]
+    [Required(ErrorMessage = "E-posta zorunludur.")]
+    [EmailAddress(ErrorMessage = "Geçerli bir e-posta girin.")]
     public string Eposta { get; set; } = string.Empty;
 
-    [Required]
+    [Required(ErrorMessage = "Şifre zorunludur.")]
     public string Sifre { get; set; } = string.Empty;
 }
 
