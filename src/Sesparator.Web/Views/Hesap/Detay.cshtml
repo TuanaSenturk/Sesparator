@@ -9,7 +9,7 @@
 
 <h1 class="mb-4">@Bicim.HesapTuruAdi(Model.HesapTuru) Hesap</h1>
 
-<div class="card mb-4">
+<div class="card mb-4 sp-dekor">
     <div class="card-body">
         <div class="row">
             <div class="col-md-8 mb-3 mb-md-0">
@@ -54,8 +54,8 @@
                                 <td class="ps-3 text-nowrap">@i.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
                                 <td>@i.Aciklama</td>
                                 <td>@Bicim.IslemTuruAdi(i.IslemTuru)</td>
-                                <td>@Bicim.KanalAdi(i.Kanal)</td>
-                                <td>@Bicim.DurumAdi(i.Durum)</td>
+                                <td><span class="badge @Bicim.KanalRengi(i.Kanal)">@Bicim.KanalAdi(i.Kanal)</span></td>
+                                <td><span class="badge @Bicim.DurumRengi(i.Durum)">@Bicim.DurumAdi(i.Durum)</span></td>
                                 <td class="text-end pe-3 fw-semibold text-nowrap @Bicim.TutarRengi(i.IslemTuru, i.Durum)">
                                     @Bicim.TutarIsareti(i.IslemTuru, i.Durum)@Bicim.Para(i.Tutar, Model.ParaBirimi)
                                 </td>
