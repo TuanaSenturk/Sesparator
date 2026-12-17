@@ -41,7 +41,7 @@ else
                         @foreach (var a in Model)
                         {
                             <tr>
-                                <td class="fw-semibold">@a.TakmaAd</td>
+                                <td><span class="badge bg-primary">@a.TakmaAd</span></td>
                                 <td>@a.AdSoyad</td>
                                 <td class="font-monospace small">@Bicim.Iban(a.Iban)</td>
                                 <td class="text-end text-nowrap">

@@ -73,6 +73,18 @@ public static class Bicim
         _ => "bg-primary"
     };
 
+    // Rozet renkleri (Bootstrap sınıfı); renkleri sesparator.css belirler
+    public static string KanalRengi(IslemKanali kanal) =>
+        kanal == IslemKanali.Ses ? "bg-success" : "bg-primary";
+
+    public static string DurumRengi(IslemDurumu durum) => durum switch
+    {
+        IslemDurumu.Tamamlandi => "bg-success",
+        IslemDurumu.Beklemede => "bg-warning text-dark",
+        IslemDurumu.Basarisiz => "bg-danger",
+        _ => "bg-secondary"   // İptal edildi
+    };
+
     // İptal edilen ve onay bekleyen işlemler bakiyeyi etkilemez: gri ve işaretsiz gösterilir
     private static bool NotrMu(IslemDurumu durum) =>
         durum is IslemDurumu.IptalEdildi or IslemDurumu.Beklemede;
