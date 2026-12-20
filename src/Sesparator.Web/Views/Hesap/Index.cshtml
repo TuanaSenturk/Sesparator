@@ -16,11 +16,11 @@
     @foreach (var h in Model)
     {
         <div class="col-xl-4 col-md-6 mb-4">
-            <div class="card h-100">
+            <div class="card h-100 sp-dekor @(h.HesapTuru == HesapTuru.Vadeli ? "sp-dekor-yesil" : "")">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-start mb-3">
                         <h5 class="mb-0">
-                            <i class="fas fa-wallet me-2 text-primary"></i>@Bicim.HesapTuruAdi(h.HesapTuru) Hesap
+                            <i class="fas @(h.HesapTuru == HesapTuru.Vadeli ? "fa-piggy-bank" : "fa-wallet") me-2 text-primary"></i>@Bicim.HesapTuruAdi(h.HesapTuru) Hesap
                         </h5>
                         <span class="badge bg-light text-dark border">@h.ParaBirimi</span>
                     </div>
