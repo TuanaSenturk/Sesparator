@@ -151,7 +151,7 @@ public class AnlasilamayanKomutSatiri
 // Ayarlar sayfasındaki limit formu (tam TL)
 public class LimitAyariModeli
 {
-    [Display(Name = "Günlük sesli işlem limiti (TL)")]
+    [Display(Name = "Günlük transfer limiti (TL)")]
     [Range(1, 1_000_000, ErrorMessage = "Limit 1 ile 1.000.000 TL arasında olmalı.")]
     public int GunlukSesliLimit { get; set; }
 }

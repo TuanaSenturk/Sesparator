@@ -45,7 +45,7 @@ public class UygulamaDbContext : IdentityDbContext<Kullanici>
             .HasForeignKey(i => i.HesapId)
             .OnDelete(DeleteBehavior.Restrict);
         
-        // Varsayılan ayar satırı: günlük sesli limit 10.000 TL
+        // Varsayılan ayar satırı: günlük transfer limiti 10.000 TL
         builder.Entity<SistemAyari>()
             .HasData(new SistemAyari { Id = 1, GunlukSesliLimit = 10000m });   
 

@@ -3008,7 +3008,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000001",
                             Limit = 35000m,
                             MaskeliKartNo = "5412 **** **** 0436",
-                            SonOdemeTarihi = new DateTime(2026, 11, 25, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 30, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3017,7 +3017,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000002",
                             Limit = 40000m,
                             MaskeliKartNo = "5412 **** **** 3901",
-                            SonOdemeTarihi = new DateTime(2026, 11, 10, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 27, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3026,7 +3026,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000003",
                             Limit = 30000m,
                             MaskeliKartNo = "5412 **** **** 5873",
-                            SonOdemeTarihi = new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 27, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3035,7 +3035,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000004",
                             Limit = 70000m,
                             MaskeliKartNo = "5412 **** **** 5411",
-                            SonOdemeTarihi = new DateTime(2026, 11, 18, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 29, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3044,7 +3044,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000005",
                             Limit = 10000m,
                             MaskeliKartNo = "5412 **** **** 0459",
-                            SonOdemeTarihi = new DateTime(2026, 11, 6, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 26, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3053,7 +3053,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000006",
                             Limit = 15000m,
                             MaskeliKartNo = "5412 **** **** 1153",
-                            SonOdemeTarihi = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 25, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3062,7 +3062,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000007",
                             Limit = 75000m,
                             MaskeliKartNo = "5412 **** **** 3640",
-                            SonOdemeTarihi = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3071,7 +3071,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000008",
                             Limit = 70000m,
                             MaskeliKartNo = "5412 **** **** 6537",
-                            SonOdemeTarihi = new DateTime(2026, 11, 11, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 27, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3080,7 +3080,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000009",
                             Limit = 65000m,
                             MaskeliKartNo = "5412 **** **** 9457",
-                            SonOdemeTarihi = new DateTime(2026, 11, 21, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 29, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3089,7 +3089,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000010",
                             Limit = 15000m,
                             MaskeliKartNo = "5412 **** **** 7608",
-                            SonOdemeTarihi = new DateTime(2026, 11, 4, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 25, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3098,7 +3098,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000011",
                             Limit = 70000m,
                             MaskeliKartNo = "5412 **** **** 7837",
-                            SonOdemeTarihi = new DateTime(2026, 11, 20, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 29, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3107,7 +3107,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000012",
                             Limit = 75000m,
                             MaskeliKartNo = "5412 **** **** 7847",
-                            SonOdemeTarihi = new DateTime(2026, 11, 14, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 28, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3116,7 +3116,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000013",
                             Limit = 35000m,
                             MaskeliKartNo = "5412 **** **** 5323",
-                            SonOdemeTarihi = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3125,7 +3125,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000014",
                             Limit = 70000m,
                             MaskeliKartNo = "5412 **** **** 7064",
-                            SonOdemeTarihi = new DateTime(2026, 11, 5, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 26, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3134,7 +3134,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000015",
                             Limit = 15000m,
                             MaskeliKartNo = "5412 **** **** 4283",
-                            SonOdemeTarihi = new DateTime(2026, 11, 5, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 26, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3143,7 +3143,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000016",
                             Limit = 70000m,
                             MaskeliKartNo = "5412 **** **** 1526",
-                            SonOdemeTarihi = new DateTime(2026, 11, 17, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 28, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3152,7 +3152,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000017",
                             Limit = 50000m,
                             MaskeliKartNo = "5412 **** **** 2593",
-                            SonOdemeTarihi = new DateTime(2026, 11, 24, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 30, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3161,7 +3161,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000018",
                             Limit = 15000m,
                             MaskeliKartNo = "5412 **** **** 5379",
-                            SonOdemeTarihi = new DateTime(2026, 11, 29, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3170,7 +3170,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000019",
                             Limit = 45000m,
                             MaskeliKartNo = "5412 **** **** 2771",
-                            SonOdemeTarihi = new DateTime(2026, 11, 21, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 29, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3179,7 +3179,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000020",
                             Limit = 30000m,
                             MaskeliKartNo = "5412 **** **** 5210",
-                            SonOdemeTarihi = new DateTime(2026, 11, 21, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 29, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3188,7 +3188,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000021",
                             Limit = 15000m,
                             MaskeliKartNo = "5412 **** **** 4365",
-                            SonOdemeTarihi = new DateTime(2026, 11, 18, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 28, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3197,7 +3197,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000022",
                             Limit = 30000m,
                             MaskeliKartNo = "5412 **** **** 8348",
-                            SonOdemeTarihi = new DateTime(2026, 11, 8, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 26, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3206,7 +3206,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000023",
                             Limit = 55000m,
                             MaskeliKartNo = "5412 **** **** 8909",
-                            SonOdemeTarihi = new DateTime(2026, 11, 3, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 25, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3215,7 +3215,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000024",
                             Limit = 65000m,
                             MaskeliKartNo = "5412 **** **** 4857",
-                            SonOdemeTarihi = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3224,7 +3224,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000025",
                             Limit = 70000m,
                             MaskeliKartNo = "5412 **** **** 6843",
-                            SonOdemeTarihi = new DateTime(2026, 11, 13, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 27, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3233,7 +3233,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000026",
                             Limit = 55000m,
                             MaskeliKartNo = "5412 **** **** 5245",
-                            SonOdemeTarihi = new DateTime(2026, 11, 17, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 28, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3242,7 +3242,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000027",
                             Limit = 65000m,
                             MaskeliKartNo = "5412 **** **** 5571",
-                            SonOdemeTarihi = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3251,7 +3251,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000028",
                             Limit = 10000m,
                             MaskeliKartNo = "5412 **** **** 0455",
-                            SonOdemeTarihi = new DateTime(2026, 11, 22, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 29, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3260,7 +3260,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000029",
                             Limit = 20000m,
                             MaskeliKartNo = "5412 **** **** 9573",
-                            SonOdemeTarihi = new DateTime(2026, 11, 4, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 25, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3269,7 +3269,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000030",
                             Limit = 75000m,
                             MaskeliKartNo = "5412 **** **** 2055",
-                            SonOdemeTarihi = new DateTime(2026, 11, 17, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 28, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3278,7 +3278,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000031",
                             Limit = 25000m,
                             MaskeliKartNo = "5412 **** **** 3240",
-                            SonOdemeTarihi = new DateTime(2026, 11, 12, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 27, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3287,7 +3287,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000032",
                             Limit = 45000m,
                             MaskeliKartNo = "5412 **** **** 5405",
-                            SonOdemeTarihi = new DateTime(2026, 11, 4, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 25, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3296,7 +3296,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000033",
                             Limit = 65000m,
                             MaskeliKartNo = "5412 **** **** 0014",
-                            SonOdemeTarihi = new DateTime(2026, 11, 7, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 26, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3305,7 +3305,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000034",
                             Limit = 25000m,
                             MaskeliKartNo = "5412 **** **** 0737",
-                            SonOdemeTarihi = new DateTime(2026, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 30, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3314,7 +3314,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000035",
                             Limit = 30000m,
                             MaskeliKartNo = "5412 **** **** 4235",
-                            SonOdemeTarihi = new DateTime(2026, 11, 6, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 26, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3323,7 +3323,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000036",
                             Limit = 70000m,
                             MaskeliKartNo = "5412 **** **** 0498",
-                            SonOdemeTarihi = new DateTime(2026, 11, 24, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 30, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3332,7 +3332,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000037",
                             Limit = 50000m,
                             MaskeliKartNo = "5412 **** **** 7816",
-                            SonOdemeTarihi = new DateTime(2026, 11, 10, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 27, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3341,7 +3341,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000038",
                             Limit = 20000m,
                             MaskeliKartNo = "5412 **** **** 8378",
-                            SonOdemeTarihi = new DateTime(2026, 11, 22, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 30, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3350,7 +3350,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000039",
                             Limit = 45000m,
                             MaskeliKartNo = "5412 **** **** 3571",
-                            SonOdemeTarihi = new DateTime(2026, 11, 22, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 30, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3359,7 +3359,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000040",
                             Limit = 75000m,
                             MaskeliKartNo = "5412 **** **** 3198",
-                            SonOdemeTarihi = new DateTime(2026, 11, 20, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 29, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3368,7 +3368,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000041",
                             Limit = 50000m,
                             MaskeliKartNo = "5412 **** **** 6364",
-                            SonOdemeTarihi = new DateTime(2026, 11, 18, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 29, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3377,7 +3377,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000042",
                             Limit = 50000m,
                             MaskeliKartNo = "5412 **** **** 4791",
-                            SonOdemeTarihi = new DateTime(2026, 11, 11, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 27, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3386,7 +3386,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000043",
                             Limit = 15000m,
                             MaskeliKartNo = "5412 **** **** 2208",
-                            SonOdemeTarihi = new DateTime(2026, 11, 29, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3395,7 +3395,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000044",
                             Limit = 20000m,
                             MaskeliKartNo = "5412 **** **** 7507",
-                            SonOdemeTarihi = new DateTime(2026, 11, 5, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 26, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3404,7 +3404,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000045",
                             Limit = 55000m,
                             MaskeliKartNo = "5412 **** **** 1777",
-                            SonOdemeTarihi = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 25, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3413,7 +3413,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000046",
                             Limit = 35000m,
                             MaskeliKartNo = "5412 **** **** 7265",
-                            SonOdemeTarihi = new DateTime(2026, 11, 16, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 28, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3422,7 +3422,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000047",
                             Limit = 50000m,
                             MaskeliKartNo = "5412 **** **** 8083",
-                            SonOdemeTarihi = new DateTime(2026, 11, 15, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 28, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3431,7 +3431,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000048",
                             Limit = 50000m,
                             MaskeliKartNo = "5412 **** **** 7265",
-                            SonOdemeTarihi = new DateTime(2026, 11, 5, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 26, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3440,7 +3440,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000049",
                             Limit = 30000m,
                             MaskeliKartNo = "5412 **** **** 5024",
-                            SonOdemeTarihi = new DateTime(2026, 11, 28, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -3449,7 +3449,7 @@ namespace Sesparator.Web.Migrations
                             KullaniciId = "00000000-0000-0000-0001-000000000050",
                             Limit = 15000m,
                             MaskeliKartNo = "5412 **** **** 6903",
-                            SonOdemeTarihi = new DateTime(2026, 11, 27, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            SonOdemeTarihi = new DateTime(2027, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });
                 });
 
