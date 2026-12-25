@@ -51,14 +51,13 @@ public class BankaIslemServisi
             .OrderBy(h => h.Id)
             .FirstOrDefaultAsync();
 
-    // Bugün sesle yapılmış, tamamlanmış giden transferlerin toplamı
-    public async Task<decimal> BugunkuSesliTransferAsync(int hesapId)
+    // Bugün yapılmış, tamamlanmış giden transferlerin toplamı (sesli asistan + transfer formu)
+    public async Task<decimal> BugunkuTransferAsync(int hesapId)
     {
         var bugun = DateTime.Today;
         return await _db.Islemler
             .Where(i => i.HesapId == hesapId
                      && i.IslemTuru == IslemTuru.GidenTransfer
-                     && i.Kanal == IslemKanali.Ses
                      && i.Durum == IslemDurumu.Tamamlandi
                      && i.Tarih >= bugun)
             .SumAsync(i => (decimal?)i.Tutar) ?? 0m;
@@ -85,11 +84,11 @@ public class BankaIslemServisi
         if (hesap.Bakiye < tutar)
             return TransferKontrolSonucu.Hata($"Bakiyeniz yetersiz. Vadesiz hesabınızda {Bicim.Para(hesap.Bakiye)} var.");
 
-        var bugunku = await BugunkuSesliTransferAsync(hesap.Id);
+        var bugunku = await BugunkuTransferAsync(hesap.Id);
         var limit = await GunlukSesliLimitAsync();
         if (bugunku + tutar > limit)
             return TransferKontrolSonucu.Hata(
-                $"Günlük sesli işlem limitiniz {Bicim.Para(limit)}. " +
+                $"Günlük transfer limitiniz {Bicim.Para(limit)}. " +
                 $"Bugün en fazla {Bicim.Para(limit - bugunku)} daha gönderebilirsiniz.");
 
         return TransferKontrolSonucu.Tamam(new BekleyenTransfer
@@ -153,7 +152,7 @@ public class BankaIslemServisi
     }
 
     // Kontrolden geçen kart ödemesini "Beklemede" olarak kaydeder, eski bekleyen işlemler iptal edilir.
-    // Kart ödemesi kullanıcının kendi borcuna gittiği için günlük sesli limite sayılmaz.
+    // Kart ödemesi kullanıcının kendi borcuna gittiği için günlük transfer limitine sayılmaz.
     public async Task<int> BekleyenKartOdemesiKaydetAsync(string kullaniciId, KartOdemeKontrolSonucu o)
     {
         await EskiBekleyenleriIptalEtAsync(kullaniciId);
@@ -478,14 +477,14 @@ public class BankaIslemServisi
         {
             hata = $"Bakiyeniz yetersiz. Vadesiz hesabınızda {Bicim.Para(hesap.Bakiye, hesap.ParaBirimi)} var.";
         }
-        else if (islem.Kanal == IslemKanali.Ses)
+        else
         {
-            var bugunku = await BugunkuSesliTransferAsync(hesap.Id);
+            var bugunku = await BugunkuTransferAsync(hesap.Id);
             var limit = await GunlukSesliLimitAsync();
             if (bugunku + islem.Tutar > limit)
-                hata = $"Günlük sesli işlem limitiniz {Bicim.Para(limit)}. " +
+                hata = $"Günlük transfer limitiniz {Bicim.Para(limit)}. " +
                     $"Bugün en fazla {Bicim.Para(limit - bugunku)} daha gönderebilirsiniz.";
-                    }
+        }
 
         if (hata is not null)
         {
@@ -546,7 +545,7 @@ public class BankaIslemServisi
                 ? t.AliciAdSoyad
                 : $"{t.AliciAdSoyad} – {aciklama.Trim()}",
             Tarih = DateTime.Now,
-            Kanal = IslemKanali.Web,          // sesli değil → sesli limite sayılmaz
+            Kanal = IslemKanali.Web,          // sesli değil; günlük transfer limitine yine de sayılır
             Durum = IslemDurumu.Beklemede     // TransferGerceklestirAsync bunu tamamlayacak
         };
         _db.Islemler.Add(islem);

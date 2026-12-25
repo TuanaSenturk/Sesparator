@@ -85,6 +85,6 @@ public class YoneticiApiController : ControllerBase
     {
         await _sorgu.GunlukSesliLimitKaydetAsync(model.GunlukSesliLimit);
         return new LimitYaniti(model.GunlukSesliLimit,
-            $"Günlük sesli işlem limiti {Helpers.Bicim.Para(model.GunlukSesliLimit)} olarak kaydedildi.");
+            $"Günlük transfer limiti {Helpers.Bicim.Para(model.GunlukSesliLimit)} olarak kaydedildi.");
     }
 }

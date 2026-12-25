@@ -19,7 +19,7 @@ public class OrnekVeriler
     private const int EnFazlaKayitliAlici = 4;
 
     private static readonly DateTime HesapAcilisTarihi = new(2026, 8, 1, 9, 0, 0);
-    private static readonly DateTime IlkSonOdemeTarihi = new(2026, 11, 1);
+    private static readonly DateTime IlkSonOdemeTarihi = new(2027, 1, 25);
 
     public const string MusteriRolId = "00000000-0000-0000-0003-000000000001";
     public const string YoneticiRolId = "00000000-0000-0000-0003-000000000002";
@@ -99,7 +99,7 @@ public class OrnekVeriler
                     Id = ++_sonKartId,
                     MaskeliKartNo = $"5412 **** **** {_rastgele.Next(0, 10000):D4}",
                     Limit = _rastgele.Next(2, 16) * 5000m,
-                    SonOdemeTarihi = IlkSonOdemeTarihi.AddDays(_rastgele.Next(0, 30)),
+                    SonOdemeTarihi = IlkSonOdemeTarihi.AddDays(_rastgele.Next(0, 7)),   // 25-31 Ocak
                     KullaniciId = kullanici.Id
                 };
                 // Borç, limitin %0-60'ı arasında ve 50 TL'nin katı.

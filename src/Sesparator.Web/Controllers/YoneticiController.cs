@@ -104,7 +104,7 @@ public class YoneticiController : Controller
 
         await _sorgu.GunlukSesliLimitKaydetAsync(model.GunlukSesliLimit);
 
-        TempData["Mesaj"] = $"Günlük sesli işlem limiti {Bicim.Para(model.GunlukSesliLimit)} olarak kaydedildi.";
+        TempData["Mesaj"] = $"Günlük transfer limiti {Bicim.Para(model.GunlukSesliLimit)} olarak kaydedildi.";
         return RedirectToAction(nameof(Ayarlar));
     }
 
